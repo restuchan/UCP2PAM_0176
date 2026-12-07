@@ -3,45 +3,24 @@ package com.restu.ternakku
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.restu.ternakku.ui.theme.TernakKUTheme
+import androidx.activity.viewModels
+import com.restu.ternakku.ui.navigation.TernakNavGraph
+import com.restu.ternakku.ui.theme.TernakTheme
+import com.restu.ternakku.ui.viewmodel.AuthViewModel
+import com.restu.ternakku.ui.viewmodel.HewanViewModel
 
 class MainActivity : ComponentActivity() {
+
+    private val factory by lazy { ViewModelFactory((application as TernakApplication).container) }
+    private val authViewModel: AuthViewModel by viewModels { factory }
+    private val hewanViewModel: HewanViewModel by viewModels { factory }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
-            TernakKUTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            TernakTheme {
+                TernakNavGraph(authVm = authViewModel, hewanVm = hewanViewModel)
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TernakKUTheme {
-        Greeting("Android")
     }
 }

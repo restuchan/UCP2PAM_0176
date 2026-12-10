@@ -1,5 +1,11 @@
 package com.restu.ternakku.ui.screen
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.DateRange
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,6 +35,7 @@ fun FormScreen(id: Int?, vm: HewanViewModel, onBack: () -> Unit) {
     var harga by rememberSaveable { mutableStateOf("") }
     var status by rememberSaveable { mutableStateOf("tersedia") }
     var prefilled by rememberSaveable { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(id) {
         vm.resetForm()
@@ -89,12 +96,40 @@ fun FormScreen(id: Int?, vm: HewanViewModel, onBack: () -> Unit) {
                 label = { Text("Jenis (mis. Sapi, Kambing)") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
-                value = tanggal, onValueChange = { tanggal = it },
-                label = { Text("Tanggal lahir (YYYY-MM-DD, opsional)") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth()
-            )
+            Box(Modifier.fillMaxWidth()) {
+                OutlinedTextField(
+                    value = tanggal,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Tanggal lahir (opsional)") },
+                    placeholder = { Text("Pilih tanggal") },
+                    trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = "Pilih tanggal") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                // Lapisan transparan agar seluruh kolom bisa diklik
+                Box(Modifier.matchParentSize().clickable { showDatePicker = true })
+            }
+
+            if (showDatePicker) {
+                val pickerState = rememberDatePickerState(initialSelectedDateMillis = tanggalToMillis(tanggal))
+                DatePickerDialog(
+                    onDismissRequest = { showDatePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            pickerState.selectedDateMillis?.let { tanggal = millisToTanggal(it) }
+                            showDatePicker = false
+                        }) { Text("Pilih") }
+                    },
+                    dismissButton = {
+                        Row {
+                            TextButton(onClick = { tanggal = ""; showDatePicker = false }) { Text("Hapus") }
+                            TextButton(onClick = { showDatePicker = false }) { Text("Batal") }
+                        }
+                    }
+                ) {
+                    DatePicker(state = pickerState)
+                }
+            }
             OutlinedTextField(
                 value = harga, onValueChange = { harga = it.filter(Char::isDigit) },
                 label = { Text("Harga (Rp)") }, singleLine = true,
@@ -137,4 +172,17 @@ fun FormScreen(id: Int?, vm: HewanViewModel, onBack: () -> Unit) {
             }
         }
     }
+}
+
+// DatePicker menghasilkan milidetik pada tengah malam UTC, jadi formatnya juga pakai UTC.
+private val tanggalFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+    timeZone = TimeZone.getTimeZone("UTC")
+}
+
+private fun millisToTanggal(millis: Long): String = tanggalFormat.format(Date(millis))
+
+private fun tanggalToMillis(text: String): Long? = try {
+    if (text.isBlank()) null else tanggalFormat.parse(text)?.time
+} catch (e: Exception) {
+    null
 }

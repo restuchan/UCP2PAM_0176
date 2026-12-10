@@ -1,5 +1,6 @@
 package com.restu.ternakku.ui.screen
 
+import java.util.Calendar
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.DateRange
 import java.text.SimpleDateFormat
@@ -111,7 +112,13 @@ fun FormScreen(id: Int?, vm: HewanViewModel, onBack: () -> Unit) {
             }
 
             if (showDatePicker) {
-                val pickerState = rememberDatePickerState(initialSelectedDateMillis = tanggalToMillis(tanggal))
+                val pickerState = rememberDatePickerState(
+                    initialSelectedDateMillis = tanggalToMillis(tanggal),
+                    selectableDates = object : SelectableDates {
+                        override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                            utcTimeMillis <= hariIniMillis()
+                    }
+                )
                 DatePickerDialog(
                     onDismissRequest = { showDatePicker = false },
                     confirmButton = {
@@ -185,4 +192,14 @@ private fun tanggalToMillis(text: String): Long? = try {
     if (text.isBlank()) null else tanggalFormat.parse(text)?.time
 } catch (e: Exception) {
     null
+}
+
+// Tengah malam UTC untuk tanggal hari ini (menurut jam HP), agar cocok dengan nilai DatePicker.
+private fun hariIniMillis(): Long {
+    val lokal = Calendar.getInstance()
+    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        clear()
+        set(lokal.get(Calendar.YEAR), lokal.get(Calendar.MONTH), lokal.get(Calendar.DAY_OF_MONTH))
+    }
+    return utc.timeInMillis
 }

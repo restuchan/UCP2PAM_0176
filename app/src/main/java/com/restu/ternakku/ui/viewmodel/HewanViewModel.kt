@@ -1,5 +1,8 @@
 package com.restu.ternakku.ui.viewmodel
 
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.restu.ternakku.data.ApiResult
@@ -117,6 +120,18 @@ class HewanViewModel(
         _form.value = FormState()
     }
 
+    private fun tanggalValid(t: String): Boolean = try {
+        val f = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+        f.parse(t) != null
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun tanggalDiMasaDepan(t: String): Boolean {
+        val tgl = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(t) ?: return false
+        return tgl.after(Date())
+    }
+
     // ---------- CREATE & UPDATE
     fun save(
         id: Int?,
@@ -138,6 +153,8 @@ class HewanViewModel(
             !hurufRegex.matches(j) -> "Jenis hewan hanya boleh berisi huruf"
             h == null || h <= 0 -> "Harga harus berupa angka lebih dari 0"
             t.isNotEmpty() && !dateRegex.matches(t) -> "Format tanggal lahir harus YYYY-MM-DD"
+            t.isNotEmpty() && !tanggalValid(t) -> "Tanggal lahir tidak valid"
+            t.isNotEmpty() && tanggalDiMasaDepan(t) -> "Tanggal lahir tidak boleh melebihi hari ini"
             else -> null
         }
         if (err != null) {

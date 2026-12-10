@@ -42,6 +42,7 @@ class HewanViewModel(
 ) : ViewModel() {
 
     private val dateRegex = Regex("""\d{4}-\d{2}-\d{2}""")
+    private val hurufRegex = Regex("""^[\p{L} ]+$""")
 
     // ---------- READ (list) + SEARCH
     private val _list = MutableStateFlow(HewanListState())
@@ -133,6 +134,8 @@ class HewanViewModel(
         val err = when {
             n.isEmpty() -> "Nama hewan wajib diisi"
             j.isEmpty() -> "Jenis hewan wajib diisi"
+            !hurufRegex.matches(n) -> "Nama hewan hanya boleh berisi huruf"
+            !hurufRegex.matches(j) -> "Jenis hewan hanya boleh berisi huruf"
             h == null || h <= 0 -> "Harga harus berupa angka lebih dari 0"
             t.isNotEmpty() && !dateRegex.matches(t) -> "Format tanggal lahir harus YYYY-MM-DD"
             else -> null

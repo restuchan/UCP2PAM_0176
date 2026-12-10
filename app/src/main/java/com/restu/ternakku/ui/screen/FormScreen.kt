@@ -87,12 +87,12 @@ fun FormScreen(id: Int?, vm: HewanViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedTextField(
-                value = nama, onValueChange = { nama = it },
+                value = nama, onValueChange = { nama = it.filter { c -> c.isLetter() || c == ' ' } },
                 label = { Text("Nama hewan") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
-                value = jenis, onValueChange = { jenis = it },
+                value = jenis, onValueChange = { jenis = it.filter { c -> c.isLetter() || c == ' ' } },
                 label = { Text("Jenis (mis. Sapi, Kambing)") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
